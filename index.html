@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flags of the World Quiz</title>
+<meta name="claude:search" content="A flag quiz covering 197 countries: a flag appears and you pick the country from four choices. You choose how many questions and which regions, can practise the flags you keep missing, and see every mistake at the end. Bright cobalt header with a string of bunting and a scrolling strip of flags, like a geography trivia game.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a lively geography game, bright and quick, never cluttered.
+   IDEA: a harbour dressed overall: bunting strung over a cobalt quay, every flag a guest.
+   PICTURE: bunting + a slow parade of real flags; in play, the flag itself, big, on a card.
+   COLOUR and TYPE: cobalt band, white ground, sun-yellow accent; Archivo 800 titles, Archivo body.
+   LAYOUT: one centred 720px column; header band full width; 2x2 answers, one column under 420px. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1220);--ink:light-dark(#12151d,#eef1f8);--mute:light-dark(#596075,#a0a8bf);--blue:light-dark(#1d4ed8,#2747b8);--sun:#ffcf3f;--card:light-dark(#fff,#171c2e);--soft:light-dark(#f2f4fa,#1b2136);--line:light-dark(#dfe3ee,#2b3354);--ok:light-dark(#178a4a,#3fd184);--bad:light-dark(#cc1f37,#ff7085);--okbg:light-dark(#e3f6ea,#123524);--badbg:light-dark(#fde6ea,#3a1621)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(4vw,16px)}
+.btn{min-height:48px;padding:10px 22px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.btn.main{background:var(--blue);border-color:var(--blue);color:#fff}.btn.main:disabled{opacity:.55;cursor:wait}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;position:relative;overflow:hidden}
+.bunting{display:block;width:100%;height:58px}
+.head{padding-top:6px;padding-bottom:22px}
+.head h1{font-size:clamp(34px,6vw,52px)}
+.head p{margin:8px 0 0;opacity:.9;max-width:34em}
+.parade{overflow:hidden;padding:0 0 22px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.track{display:flex;gap:14px;width:max-content;animation:roll 70s linear infinite}
+.track img{height:54px;width:72px;border-radius:5px;box-shadow:0 3px 0 rgba(0,0,0,.25);background:#fff2;object-fit:cover}
+@keyframes roll{to{transform:translateX(-50%)}}
+.playing .head p,.playing .parade{display:none}.playing .head{padding-bottom:14px}.playing .head h1{font-size:26px}
+</style>
+<header class="top">
+  <svg class="bunting" id="bunting" viewBox="0 0 1200 58" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="wrap head">
+    <h1>Flags of the world</h1>
+    <p>A flag appears, you pick the country from four. 197 flags: every UN member plus Kosovo, Palestine, Taiwan and Vatican City.</p>
+  </div>
+  <div class="parade" aria-hidden="true"><div class="track" id="track"></div></div>
+</header>
+
+<style>
+.panel{padding:28px 0 48px}
+.sec{margin-bottom:26px}
+.sec h2{font-size:20px;margin-bottom:10px}
+.note{color:var(--mute);font-size:14px;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.chip input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip input:focus-visible+span{outline:3px solid var(--sun);outline-offset:2px}
+.count{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.count input{width:96px;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:16px}
+.toggle{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:14px;background:var(--soft);cursor:pointer}
+.toggle input{appearance:none;flex:none;width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;margin:2px 0 0;cursor:pointer;transition:background .2s}
+.toggle input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.toggle input:checked{background:var(--blue)}.toggle input:checked::after{transform:translateX(22px)}
+.toggle b{display:block}
+.profile{margin-top:12px;padding:14px 16px;border:2px dashed var(--line);border-radius:14px}
+.profile .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.weaklist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.weaklist img{width:36px;height:27px;border-radius:3px;object-fit:cover;border:1px solid var(--line)}
+.link{background:none;border:0;padding:8px 4px;color:var(--blue);font-weight:700;text-decoration:underline;min-height:44px}
+:root[data-theme=dark] .link{color:#8fa8ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .link{color:#8fa8ff}}
+.go{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#loadmsg{color:var(--mute);font-size:14px}
+</style>
+<main class="wrap">
+<section id="setup" class="panel">
+  <div class="sec">
+    <h2>How many questions?</h2>
+    <div class="chips" id="nchips"></div>
+    <div class="count"><label for="n">Or type a number</label><input id="n" type="number" inputmode="numeric" min="1" value="10"><span class="note" id="nmax"></span></div>
+  </div>
+  <div class="sec">
+    <h2>Regions</h2>
+    <div class="chips" id="regions"></div>
+    <p class="note">Wrong answers are mostly picked from the same region, so they stay tricky.</p>
+  </div>
+  <div class="sec">
+    <label class="toggle"><input type="checkbox" id="weak"><span><b>Practise weak ones</b><span class="note" style="margin:0;display:block">Asks the flags you've missed this session first, and offers the countries you mixed them up with as choices. A flag stops being weak after two correct answers.</span></span></label>
+    <div class="profile" id="profile"></div>
+  </div>
+  <div class="go"><button class="btn main" id="start" disabled>Start quiz</button><span id="loadmsg">Loading flags…</span></div>
+</section>
+
+<style>
+.quiz{padding:20px 0 48px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700}
+.bar .score{color:var(--mute)}
+.prog{height:8px;border-radius:9px;background:var(--soft);margin:12px 0 22px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--sun);transition:width .3s}
+.frame{display:flex;align-items:center;justify-content:center;height:clamp(230px,46vw,380px);padding:clamp(16px,4vw,32px);border-radius:20px;background:var(--soft)}
+.frame img{height:100%;width:auto;max-width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:8px;box-shadow:0 10px 28px -8px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.08);animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+@media(max-width:420px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{display:flex;align-items:center;gap:12px;min-height:60px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:700;text-align:left;transition:transform .1s,border-color .15s}
+.opt:hover:not(:disabled){border-color:var(--blue);transform:translateY(-1px)}
+.opt kbd{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--soft);font:700 13px Archivo,sans-serif;color:var(--mute)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.dim{opacity:.55}
+.fb{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:64px;margin-top:14px}
+.fb p{margin:0;font-weight:700}.fb .y{color:var(--ok)}.fb .n{color:var(--bad)}
+</style>
+<section id="quiz" class="quiz" hidden>
+  <div class="bar"><span id="qnum"></span><span class="score" id="qscore"></span><button class="link" id="quit">Quit</button></div>
+  <div class="prog"><i id="qprog"></i></div>
+  <div class="frame" id="frame"></div>
+  <div class="opts" id="opts"></div>
+  <div class="fb"><p id="fb" aria-live="polite"></p><button class="btn main" id="next" hidden>Next</button></div>
+</section>
+
+<style>
+.res{padding:28px 0 48px}
+.big{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.big strong{font-size:clamp(56px,12vw,88px);font-weight:800;line-height:1}
+.big span{color:var(--mute);font-weight:700}
+.res h2{font-size:24px;margin:30px 0 12px}
+.mist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.mist li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;padding:12px;border-radius:14px;background:var(--soft)}
+.mist img.f{width:96px;height:72px;object-fit:cover;border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.mist b{display:block;font-size:18px}
+.mist .you{display:flex;align-items:center;gap:8px;color:var(--bad);font-size:15px;margin-top:4px;flex-wrap:wrap}
+.mist .you img{width:30px;height:22px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.clean{padding:18px;border-radius:14px;background:var(--okbg);color:var(--ok);font-weight:700}
+</style>
+<section id="result" class="res" hidden>
+  <div class="big"><strong id="rscore"></strong><span id="rmeta"></span></div>
+  <p id="rmsg" style="font-size:18px;margin:12px 0 0"></p>
+  <div class="acts" id="acts1"></div>
+  <h2 id="mh">Your mistakes</h2>
+  <div id="mistakes"></div>
+  <div class="acts" id="acts2"></div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const REG=['Africa','Asia','Europe','North America','South America','Oceania'];
+let DATA=[],BY={};const urls={};
+
+/* bunting */
+{const cols=['#ffcf3f','#e63946','#ffffff','#2ec4b6','#ff8c42','#ffffff','#9b5de5'];let s='<path d="M0 8 Q600 34 1200 8" fill="none" stroke="#ffffff88" stroke-width="2"/>';
+ for(let i=0;i<30;i++){const x=i*40+20,t=x/1200,y=8+26*4*t*(1-t)*.98;s+=`<path d="M${x-14} ${y-1} L${x+14} ${y+1} L${x} ${y+28} Z" fill="${cols[i%cols.length]}" opacity=".95"/>`}
+ $('#bunting').innerHTML=s}
+
+/* session profile */
+let S={profile:{},decks:{}};
+try{const v=JSON.parse(sessionStorage.getItem('flagquiz-session')||'null');if(v&&v.profile)S=v}catch(e){}
+const save=()=>{try{sessionStorage.setItem('flagquiz-session',JSON.stringify(S))}catch(e){}};
+
+const rnd=n=>{try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)}};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const flag=c=>urls[c]||(urls[c]=URL.createObjectURL(new Blob([BY[c].s],{type:'image/svg+xml'})));
+const img=(c,cls='')=>`<img class="${cls}" src="${flag(c)}" alt="">`;
+
+/* setup controls */
+const NS=[10,20,30,50];
+$('#nchips').innerHTML=NS.map(n=>`<label class="chip"><input type="radio" name="nc" value="${n}" ${n===10?'checked':''}><span>${n}</span></label>`).join('')+`<label class="chip"><input type="radio" name="nc" value="all"><span>All</span></label>`;
+$('#regions').innerHTML=REG.map(r=>`<label class="chip"><input type="checkbox" value="${r}" checked><span>${r}</span></label>`).join('');
+const regions=()=>[...document.querySelectorAll('#regions input:checked')].map(i=>i.value);
+const pool=()=>{const r=regions();return DATA.filter(d=>r.includes(d.r)).map(d=>d.c)};
+const nInput=$('#n');
+const syncMax=()=>{const p=pool().length;nInput.max=p;$('#nmax').textContent=`of ${p} flags`;
+  const all=document.querySelector('#nchips input[value=all]');if(all.checked)nInput.value=p;if(+nInput.value>p)nInput.value=p;
+  $('#start').disabled=!DATA.length||!p};
+$('#nchips').addEventListener('change',e=>{nInput.value=e.target.value==='all'?pool().length:e.target.value});
+nInput.addEventListener('input',()=>{for(const i of document.querySelectorAll('#nchips input'))i.checked=i.value===nInput.value||(i.value==='all'&&+nInput.value===pool().length)});
+$('#regions').addEventListener('change',e=>{if(!regions().length)e.target.checked=true;syncMax();renderProfile()});
+
+function weakList(p){return p.filter(c=>(S.profile[c]?.w||0)>0)}
+function renderProfile(){
+  if(!DATA.length){$('#profile').innerHTML='<span class="note" style="margin:0">Your session profile will show here.</span>';return}
+  const seen=Object.keys(S.profile).length,weak=weakList(pool());
+  weak.sort((a,b)=>S.profile[b].w-S.profile[a].w);
+  $('#profile').innerHTML=`<div class="row"><span><b>This session:</b> ${seen} flag${seen===1?'':'s'} seen · ${weak.length} weak${regions().length<6?' in chosen regions':''}</span>${seen?'<button class="link" id="reset">Reset profile</button>':''}</div>`+
+   (weak.length?`<div class="weaklist">${weak.slice(0,40).map(c=>`<img src="${flag(c)}" alt="${esc(BY[c].n)}" title="${esc(BY[c].n)}">`).join('')}${weak.length>40?`<span class="note">+${weak.length-40} more</span>`:''}</div>`:`<p class="note">${seen?'Nothing weak right now. Nice.':'Play a round first: the flags you miss are remembered until you close this tab.'}</p>`);
+  const r=$('#reset');if(r)r.onclick=()=>{S={profile:{},decks:{}};save();renderProfile()};
+}
+
+/* picking questions */
+function draw(n,p,key,skip=new Set()){
+  let d=(S.decks[key]||[]).filter(c=>p.includes(c));const out=[],got=new Set(skip);let refilled=false;
+  while(out.length<n){
+    if(!d.length){if(refilled)break;refilled=true;d=shuffle(p.filter(c=>!got.has(c)));if(!d.length)break}
+    const c=d.shift();if(!got.has(c)){got.add(c);out.push(c)}
+  }
+  S.decks[key]=d;return out;
+}
+function pick(n,weakMode){
+  const p=pool(),key=regions().join('|');n=Math.min(n,p.length);
+  if(!weakMode)return draw(n,p,key);
+  const w=shuffle(weakList(p)).sort((a,b)=>S.profile[b].w-S.profile[a].w).slice(0,n);
+  return shuffle(w.concat(draw(n-w.length,p,key,new Set(w))));
+}
+function options(c,weakMode){
+  const me=BY[c],o=new Set([c]);
+  if(weakMode){const conf=Object.keys(S.profile[c]?.conf||{}).filter(x=>BY[x]);if(conf.length)o.add(shuffle(conf)[0])}
+  for(const x of shuffle(DATA.filter(d=>d.r===me.r&&!o.has(d.c)).map(d=>d.c)).slice(0,2))o.add(x);
+  for(const x of shuffle(DATA.map(d=>d.c))){if(o.size>=4)break;o.add(x)}
+  return shuffle([...o]);
+}
+function record(c,ok,chose){
+  const p=S.profile[c]||(S.profile[c]={seen:0,ok:0,bad:0,w:0,conf:{}});p.seen++;
+  if(ok){p.ok++;p.w=Math.max(0,p.w-1)}else{p.bad++;p.w+=2;p.conf[chose]=(p.conf[chose]||0)+1}
+  save();
+}
+
+/* quiz */
+let Q=null,timer=null;
+const show=id=>{for(const s of ['setup','quiz','result'])$('#'+s).hidden=s!==id;document.body.classList.toggle('playing',id!=='setup');scrollTo(0,0)};
+function start(list,weakMode,label){
+  if(!list.length)return;
+  Q={list,weakMode,i:0,score:0,mistakes:[],t0:Date.now(),label};show('quiz');ask();
+}
+function ask(){
+  clearTimeout(timer);const c=Q.list[Q.i];Q.opts=options(c,Q.weakMode);Q.done=false;
+  $('#qnum').textContent=`Question ${Q.i+1} of ${Q.list.length}`;
+  $('#qscore').textContent=`${Q.score} correct`;
+  $('#qprog').style.width=(Q.i/Q.list.length*100)+'%';
+  $('#frame').innerHTML=`<img src="${flag(c)}" alt="Flag to identify">`;
+  $('#opts').innerHTML=Q.opts.map((o,k)=>`<button class="opt" data-c="${o}"><kbd>${k+1}</kbd><span>${esc(BY[o].n)}</span></button>`).join('');
+  $('#fb').textContent='';$('#fb').className='';$('#next').hidden=true;
+}
+function answer(chose){
+  if(!Q||Q.done)return;Q.done=true;const c=Q.list[Q.i],ok=chose===c;record(c,ok,chose);
+  for(const b of document.querySelectorAll('.opt')){b.disabled=true;const v=b.dataset.c;b.classList.add(v===c?'right':v===chose?'wrong':'dim')}
+  if(ok){Q.score++;$('#fb').textContent='Correct';$('#fb').className='y'}
+  else{Q.mistakes.push({c,chose});$('#fb').textContent=`That's ${BY[c].n}`;$('#fb').className='n'}
+  $('#qscore').textContent=`${Q.score} correct`;$('#qprog').style.width=((Q.i+1)/Q.list.length*100)+'%';
+  const last=Q.i===Q.list.length-1;$('#next').textContent=last?'See results':'Next';$('#next').hidden=false;
+  if(ok)timer=setTimeout(next,750);else $('#next').focus();
+}
+function next(){clearTimeout(timer);if(!Q)return;if(Q.i<Q.list.length-1){Q.i++;ask()}else finish()}
+function finish(){
+  clearTimeout(timer);const n=Q.list.length,pct=Math.round(Q.score/n*100),secs=Math.round((Date.now()-Q.t0)/1000);
+  $('#rscore').textContent=`${Q.score} / ${n}`;
+  $('#rmeta').textContent=`${pct}% · ${secs>=60?Math.floor(secs/60)+' min '+(secs%60)+' s':secs+' s'}${Q.label?' · '+Q.label:''}`;
+  $('#rmsg').textContent=pct===100?'Every flag right.':pct>=80?'Sharp eyes.':pct>=50?'Solid. The mistakes below are worth a second look.':'Tough round. Practise the ones you missed and they will stick.';
+  const m=Q.mistakes;$('#mh').hidden=!m.length;
+  $('#mistakes').innerHTML=m.length?`<ul class="mist">${m.map(x=>`<li>${img(x.c,'f')}<div><b>${esc(BY[x.c].n)}</b><span class="you">You picked ${img(x.chose)} ${esc(BY[x.chose].n)}</span></div></li>`).join('')}</ul>`:'<p class="clean">No mistakes this round.</p>';
+  const btns=(m.length?`<button class="btn main" data-a="redo">Practise these ${m.length}</button>`:'')+`<button class="btn${m.length?'':' main'}" data-a="again">New quiz, same settings</button><button class="btn" data-a="setup">Change settings</button>`;
+  $('#acts1').innerHTML=btns;$('#acts2').innerHTML=m.length>3?btns:'';
+  Q.done=true;Q.finished=true;show('result');
+}
+function startFromSetup(){
+  const weakMode=$('#weak').checked,n=Math.max(1,Math.min(+nInput.value||10,pool().length));
+  const list=pick(n,weakMode);save();
+  const wk=weakMode?list.filter(c=>(S.profile[c]?.w||0)>0).length:0;
+  start(list,weakMode,weakMode?`${wk} weak, ${list.length-wk} fresh`:'');
+}
+let lastSetup=null;
+$('#start').addEventListener('click',()=>{lastSetup=true;startFromSetup()});
+$('#quit').addEventListener('click',()=>{if(Q&&Q.i>0||Q&&Q.done){Q.list=Q.list.slice(0,Q.i+(Q.done?1:0));finish()}else{Q=null;show('setup');renderProfile()}});
+$('#opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)answer(b.dataset.c)});
+$('#next').addEventListener('click',next);
+document.querySelector('main').addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+  if(a==='redo')start(shuffle(Q.mistakes.map(x=>x.c).filter((c,i,arr)=>arr.indexOf(c)===i)),true,'mistakes only');
+  else if(a==='again')startFromSetup();
+  else{show('setup');renderProfile()}});
+document.addEventListener('keydown',e=>{
+  if($('#quiz').hidden||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(/^[1-4]$/.test(e.key)&&Q&&!Q.done){const o=Q.opts[+e.key-1];if(o)answer(o)}
+  else if(e.key==='Enter'&&Q&&Q.done&&document.activeElement?.id!=='next'){e.preventDefault();next()}
+});
+
+/* load data */
+(async()=>{
+  try{
+    const r=await fetch('flags.json');if(!r.ok)throw new Error(r.status);
+    let txt;
+    if(r.body&&r.body.getReader){const rd=r.body.getReader(),parts=[];let got=0;
+      for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('#loadmsg').textContent=`Loading flags… ${(got/1048576).toFixed(1)} of about 1.3 MB`}
+      txt=new TextDecoder().decode(await new Blob(parts).arrayBuffer());
+    }else txt=await r.text();
+    DATA=JSON.parse(txt);for(const d of DATA)BY[d.c]=d;
+    for(const c of Object.keys(S.profile))if(!BY[c])delete S.profile[c];
+    $('#loadmsg').textContent=`${DATA.length} flags ready`;
+    const show24=shuffle(DATA.map(d=>d.c)).slice(0,24),h=show24.map(c=>img(c)).join('');$('#track').innerHTML=h+h;
+    syncMax();renderProfile();
+  }catch(e){$('#loadmsg').textContent='The flags could not load. Reload the page to try again.'}
+})();
+renderProfile();
+}
+</script>
+</body>
+</html>
